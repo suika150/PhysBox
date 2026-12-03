@@ -81,6 +81,9 @@ function resetDemoWorld() {
   world.showFieldLines   = false;
   world.showEquipotential = false;
   world.showGuideRails  = true;  // 運動方向固定の軸（光の速さのデモだけ消す。拘束は残る）
+  // ★グリッド・座標軸（運動の分解の2つが消す。物差しはストロボの線が務めるため）。
+  //   js/core/state.js の既定と同じ値。
+  world.showGrid = true; world.showAxes = true; world.showGridLabels = true;
   world.waterSmooth     = false; // 水を塊で描く（見た目だけ。熱量保存のデモだけ入れる）
   // ★熱まわり。熱力学のデモは、伝わる速さの倍率・温度の色づけ・色の範囲をそれぞれ
   //   自分の題材に合わせて変える。戻さないと次のデモへ持ち越す（実測：伝導のデモが

@@ -643,7 +643,7 @@ function deleteBulkSelection() {
   pushUndo();
   for (const o of list) g.remove(o);
   if (kind === 'wave') {
-    if (!waveActiveSources().length) resetWaveField();
+    // ★最後の波源を消しても場は消さない。出た波は消えきるまで進み続ける（waveTrail の★）
     refreshWaveInfo();
   }
   if (kind === 'circuit') markCircuitDiscontinuity();

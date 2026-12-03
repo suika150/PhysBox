@@ -1,1 +1,2 @@
 *.bat 
+.claude/settings.local.json

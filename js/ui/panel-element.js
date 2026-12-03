@@ -1121,7 +1121,7 @@ function removeBoxSelectedElements(list) {
       const i = lasers.indexOf(el); if (i >= 0) lasers.splice(i, 1);
     }
   }
-  if (!waveActiveSources().length) resetWaveField();
+  // ★最後の波源を消しても場は消さない。出た波は消えきるまで進み続ける（waveTrail の★）
   refreshWaveInfo();
 }
 function deleteSelectedElement() {
@@ -1144,7 +1144,7 @@ function deleteSelectedElement() {
     arCoatRemove(selectedElement.body, selectedElement.index);
   } else if (selectedElement.kind === 'wave') {
     const i = waveSources.indexOf(selectedElement.source); if (i >= 0) waveSources.splice(i, 1);
-    if (!waveActiveSources().length) resetWaveField();
+    // ★最後の波源を消しても場は消さない。出た波は消えきるまで進み続ける（waveTrail の★）
     refreshWaveInfo();
   } else if (selectedElement.kind === 'slinky') {
     removeSlinky(selectedElement.slinky);   // 先端おもりも一緒に消す

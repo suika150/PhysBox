@@ -18,7 +18,7 @@ function waveActiveSources() { return waveSources.filter(s => s.enabled && s.amp
 // ─── 波が見えなくなる半径 [m] ───
 //   A(r) = A₀·exp(−αr)/√(r/r₀)。2次元の円形波なので 1/√r（球面波の 1/r ではない）
 function waveVisibleRadiusM() {
-  let A = 0;
+  let A = waveTrailAmax;               // ★まだ見えている波を出したときの振幅も含める（waveTrail の★）
   for (const s of waveActiveSources()) if (s.amp > A) A = s.amp;
   if (A <= 0) return 1;
   const vm = Math.max(0.001, world.waveVisMin);
@@ -34,7 +34,7 @@ function waveVisibleRadiusM() {
 // ─── 格子間隔・領域の自動決定 ───
 function waveComputeLayout() {
   const act = waveActiveSources();
-  let fmax = 0;
+  let fmax = waveTrailFmax;            // ★残っている短い波を粗い格子で崩さない（waveTrail の★）
   for (const s of act) if (s.freq > fmax) fmax = s.freq;
   if (fmax <= 0) fmax = 1;
   const dx = Math.max(0.5, toPx(world.waveSpeed / fmax / WAVE_CPL));
@@ -121,7 +121,7 @@ function waveResample(old) {
 // 格子を作り直す／平行移動する。dx が同じなら中身を持ち越すので波は消えない
 function waveEnsureGrid() {
   const f = waveField;
-  if (!waveActiveSources().length) return false;
+  if (!waveFieldLive()) return false;   // ★波源が無くても、出た波が消えきるまでは場を解き続ける
   const L = waveComputeLayout();
   f.R = L.R; f.sub = L.sub; f.capped = L.capped;
   const dxSame = f.u && Math.abs(f.dx - L.dx) < 1e-9;
@@ -428,9 +428,16 @@ function waveStep(a) {     // a: フレーム内でのこのステップの位�
 //     グリーン関数が波面の内側で 0 に戻らない）。実測：列から 3.2m で 山 0.30 → 1秒後 0.16 →
 //     5秒後 0.055。1波長（山と谷）にしても符号が変わるだけで同じ桁。山1つを「見せる」
 //     デモには向かない（demoWaveReflectLaw の★）。鳴らし続ける・止めるの切り替えには効く。
+//   ★振動数を途中で変えても位相はつながったままにする（s._phOff）。ph = 2πft+φ のまま f だけ
+//     替えると、t が大きいほど位相が大きく跳び、注入する値の段差から輪のノイズが出る
+//     （＝変更前に出た波の後ろに、どちらの振動数でもない波が1つ混ざる）。本物の発振器も
+//     振動数を回しても位相は飛ばない。変えた瞬間に 2π(f旧−f新)t を足して ph を連続にする。
+//     振動数を変えなければ _phOff は 0 のまま＝位相をそろえて鳴らす使い方はそのまま。
 function waveSourceValue(s, f) {
   const g = s._remoteHold;
-  const ph = 2*Math.PI*s.freq*f.t + s.phase;
+  if (s._f0 !== undefined && s._f0 !== s.freq) s._phOff = (s._phOff || 0) + 2*Math.PI*(s._f0 - s.freq)*f.t;
+  s._f0 = s.freq;
+  const ph = 2*Math.PI*s.freq*f.t + s.phase + (s._phOff || 0);
   if (g === undefined && !s._emitOn && !s._emitArm) return s.amp * Math.sin(ph);   // リモコンなし
   // ★押したことは「次の 0 まで」覚えておく（_emitArm）。0 を待つ間に放しても取り消さない：
   //   1 tick だけの短い押しでも、必ず山が1つ出る（覚えないと、押した tick に 0 が来たときだけ
@@ -452,6 +459,7 @@ function waveSourceValue(s, f) {
 function waveRefFreq() {
   let fr = 0;
   for (const s of waveActiveSources()) if (s.freq > fr) fr = s.freq;
+  if (fr <= 0) fr = waveTrailFmax;     // 波源を消したあと、残っている波を描くとき
   return fr > 0 ? fr : 1;
 }
 function updateWaveField(dt) {
@@ -480,14 +488,15 @@ function resetWaveField() {
   if (f.u) { f.u.fill(0); f.up.fill(0); f.un.fill(0); }
   f.t = 0; f.acc = 0;
   waveTrail.length = 0;                    // ★波が消えたので軌跡も捨てる
-  for (const s of waveSources) { s._pox = undefined; s._poy = undefined; s._emitOn = false; s._emitArm = 0; s._emitEnd = null; }
+  waveTrailAmax = 0; waveTrailFmax = 0;
+  for (const s of waveSources) { s._pox = undefined; s._poy = undefined; s._emitOn = false; s._emitArm = 0; s._emitEnd = null; s._phOff = 0; s._f0 = undefined; }
 }
 // ─── 描画 ───
 //   単色の濃淡ではなく発散配色（赤＝山／青＝谷）。|u| にすると山と谷が同じ色になり、
 //   見かけの振動数が2倍になって定在波の節も読めなくなる。
 function drawWaveField() {
   const f = waveField;
-  if (!world.showWaveField || !f.u || !waveActiveSources().length) return;
+  if (!world.showWaveField || !f.u || !waveFieldLive()) return;
   const W = f.W, u = f.u, up = f.up, d = f.img.data;
   const IW = f.canvas.width, IH = f.canvas.height;
   const omega = 2 * Math.PI * waveRefFreq();
