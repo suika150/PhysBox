@@ -317,9 +317,7 @@ function waveGraphBuildPanel(g) {
   const host = document.getElementById('canvas-wrap') || document.body;
   const panel = document.createElement('div');
   panel.className = 'velgraph-panel';           // ★見た目は速度グラフと共用（CSS を増やさない）
-  const off = graphCascadeOffset();
-  panel.style.right  = (10 + off) + 'px';
-  panel.style.bottom = (10 + off) + 'px';
+  placeGraphWindow(panel);
   // ★ばねの観測点では変位が2成分になる（軸に垂直＝横波／軸方向＝縦波）。物体（波動場）では
   //   面の上下の1成分しかないので、軸方向の段そのものを出さない（触って意味のある操作だけ）。
   const onSlinky = g.slinkyId != null;

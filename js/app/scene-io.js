@@ -71,6 +71,31 @@ function graphCascadeOffset() {
           + tempGraphs.length + pvGraphs.length + circGraphs.length + waveGraphs.length;
   return ((n - 1) % 5) * 26;
 }
+// 開いたグラフの窓の置き場所。ふだんは右下から少しずつずらす（graphCascadeOffset）。
+//   ★チュートリアルでは本文の下（左下）に左から並べる：題材が画面の右側にあり、右下に開くと
+//     生徒が開いたグラフが題材を丸ごと隠していた（実測：回路 61・62・63・82、気体 69、熱 71 など）。
+//   ★高さは本文の下に入る分までに抑える。縁をドラッグして広げるときは、その上限を外す。
+function placeGraphWindow(panel) {
+  if (!tutLayout) {
+    const off = graphCascadeOffset();
+    panel.style.right  = (10 + off) + 'px';
+    panel.style.bottom = (10 + off) + 'px';
+    return;
+  }
+  const n = velGraphs.length + eneGraphs.length + momGraphs.length
+          + tempGraphs.length + pvGraphs.length + circGraphs.length + waveGraphs.length;
+  const w = tutLayout.graphW || 0, bottom = tutLayout.graphBottom || 10;
+  const room = Math.max(280, canvas.height - tutLayout.textBottom - bottom - 12);
+  panel.style.left = (10 + ((n - 1) % 2) * ((w || 320) + 8)) + 'px';
+  panel.style.bottom = bottom + 'px';
+  if (w) { panel.style.width = w + 'px'; panel.style.minWidth = w + 'px'; }
+  panel.style.minHeight = Math.min(300, room) + 'px';
+  panel.style.maxHeight = room + 'px';
+  panel.addEventListener('mousedown', () => {
+    if (!panel.style.maxHeight) return;
+    panel.style.height = panel.offsetHeight + 'px'; panel.style.maxHeight = '';
+  });
+}
 function closeAllGraphWindows() {
   for (const g of velGraphs.slice())  velGraphClose(g);
   for (const g of eneGraphs.slice())  eneGraphClose(g);

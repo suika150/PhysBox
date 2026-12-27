@@ -688,7 +688,10 @@ function drawCircuitElement(e, a, b, g, icon) {
 function _label(mid,nx,ny,text,off=16,g){
   g = g || ctx;
   g.save(); g.fillStyle=cText(1); g.font='10px sans-serif'; g.textAlign='center';
-  g.fillText(text, mid.x+nx*off, mid.y+ny*off); g.restore();
+  // ★縦向きの素子では文字が横に伸びて記号に重なる（実測：豆電球の「2.5V 0.75W」、交流電源の
+  //   「5V 1Hz」が記号の上に乗って読めない）。文字の幅のぶんだけ外へ逃がす。横向きの素子では 0。
+  const push = Math.abs(nx) * Math.max(0, g.measureText(text).width / 2 + 13 - Math.abs(off)) * Math.sign(off);
+  g.fillText(text, mid.x+nx*(off+push), mid.y+ny*(off+push)); g.restore();
 }
 // ツールメニュー用の回路記号アイコン。上の drawCircuitElement をそのまま使うので、
 // 素子の描き方を変えればアイコンも自動で追従する。

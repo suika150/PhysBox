@@ -128,6 +128,35 @@ function resetDemoWorld() {
   grabMaxForce = 4800;           // [N]（js/core/state.js の既定と同じ値）
   setSpeed(1);                   // 再生速度（撃心のデモは落とし、電気振動モデルは上げる。ここを通さないと次のデモまで持ち越す）
 }
+// ── チュートリアルの画面の割り付け ─────────────────────────────
+//   ★チュートリアルは「左うえ＝手順の本文・右＝題材」の1通り。ふだんの窓の出方だと、
+//     手順どおりに操作するほど本文と題材が隠れていく（実測：操作のヒントの帯が題名と本文の
+//     先頭に重なる・回路素子や円の設定窓が手順の下半分を隠す・グラフが題材を隠す）。
+//     そこでチュートリアルを開いているあいだだけ、
+//       グラフの窓 → 本文の下（placeGraphWindow）／左ツールバーの設定窓 → 左下／
+//       ヒントの帯 → 右下（css の body.tut-layout）
+//     に寄せる。null ＝ ふだんの置き方。シーンを空にすると必ず null に戻る（clearScene）。
+//   textBottom … 本文の下端 [画面px]。graphW … グラフを2つ並べる回だけ、窓1つの幅 [px]
+//   graphBottom … 左下に凡例（力の矢印・温度の色）が出る回だけ、窓の下に空ける高さ [px]
+//   progX … 題材が右うえまである回だけ、プログラムの窓を開く横の位置（キャンバスの幅に対する比）
+let tutLayout = null;
+function setTutLayout(o) {
+  tutLayout = o;
+  document.body.classList.toggle('tut-layout', !!o);
+}
+//   ★設定窓は 20 種類ほどあり、位置を決めるコードもそれぞれが持っている。1つずつ直す代わりに、
+//     body に足された瞬間を拾って下へ寄せる（描かれる前に済むのでちらつかない）。
+new MutationObserver(list => {
+  if (!tutLayout) return;
+  for (const m of list) for (const el of m.addedNodes) {
+    if (el.nodeType !== 1 || !TOOL_POPUP_IDS.includes(el.id)) continue;
+    // ★本文の下に入りきらない窓（流体）は、窓の中でスクロールさせる
+    const room = window.innerHeight - canvas.getBoundingClientRect().top - tutLayout.textBottom - 16;
+    if (el.offsetHeight > room) { el.style.maxHeight = Math.max(260, room) + 'px'; el.style.overflowY = 'auto'; }
+    const top = window.innerHeight - el.offsetHeight - 8;
+    if (top > el.offsetTop) el.style.top = top + 'px';
+  }
+}).observe(document.body, { childList:true });
 // 重力。★引数なしで地上の重力、真上から見下ろした図のデモだけ 0 を渡す。
 //   gravX も必ず 0 に戻す（横向きの重力を入れたまま来ると、真上から見た図が崩れる）
 function setDemoGravity(gy) {

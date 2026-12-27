@@ -727,10 +727,12 @@ function addProgram(body, elem) {
   //   0.03 だと 800px の窓で 24px しかずれず、6個並べると見出しが重なって読めなかった。
   // ★'zone' の四角は、つないだ物体の位置を既定にする。原点に置くと、装置が
   //   画面の隅にあるときに四角だけ遠くに現れて「壊れている」ように見える。
-  const fy = 0.05 + (programs.length % 8) * 0.055;
+  // ★fx は progX を渡したチュートリアルだけ（demo-kit.js の tutLayout）。本文の下の左寄りに出す
+  const fx = tutLayout && tutLayout.progX ? tutLayout.progX : undefined;
+  const fy = (fx === undefined ? 0.05 : 0.45) + (programs.length % 8) * 0.055;
   const p = elem
-    ? new Program({ elemId: body.id, fy, trigger: 'current', action: 'signal' })
-    : new Program({ bodyId: body.id, fy, zx: body.x, zy: body.y });
+    ? new Program({ elemId: body.id, fx, fy, trigger: 'current', action: 'signal' })
+    : new Program({ bodyId: body.id, fx, fy, zx: body.x, zy: body.y });
   programs.push(p);
   buildProgramPanel(p);
   return p;

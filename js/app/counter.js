@@ -161,7 +161,8 @@ function addCounter(ax, ay, bx, by) {
     return null;
   }
   pushUndo();
-  const c = new Counter({ ax, ay, bx, by, fy: 0.3 + (counters.length % 4) * 0.12 });
+  const c = new Counter(Object.assign({ ax, ay, bx, by, fy: 0.3 + (counters.length % 4) * 0.12 },
+    tutLayout ? { fx: 0.24, fy: 0.5 } : null));   // ★チュートリアルは本文の下（右だと数える線を隠す。demo-kit.js の tutLayout）
   counters.push(c);
   buildCounterPanel(c);
   selectCounter(c);

@@ -127,6 +127,7 @@ function clearScene() {
   _lastDemo = null;
   objects=[]; joints=[]; particles=[]; lasers=[]; waveSources=[]; slinkies=[]; emFields=[]; heatFields=[]; flowFields=[]; strobeNextT=0;
   gasChambers.length=0;
+  setTutLayout(null);       // ★チュートリアル用の窓の置き方も持ち越さない（js/app/demo-kit.js）
   closeAllGraphWindows();   // ★対象が全部消えるので、開いていたグラフの窓も畳む
   pistonVessels.length=0;                                          // ★ピストン容器（部品は objects 側で消えている）
   finishAnnotEdit(true); annotations=[]; selectedAnnotation=null; cancelAnnotInteractions();   // ★注釈

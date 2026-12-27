@@ -145,9 +145,7 @@ function circGraphBuildPanel(g) {
   const host = document.getElementById('canvas-wrap') || document.body;
   const panel = document.createElement('div');
   panel.className = 'circgraph-panel';
-  const off = graphCascadeOffset();
-  panel.style.right = (10 + off) + 'px';
-  panel.style.bottom = (10 + off) + 'px';
+  placeGraphWindow(panel);
   panel.innerHTML =
     '<div class="vg-header">' +
       '<span class="vg-title"></span>' +

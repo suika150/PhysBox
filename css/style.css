@@ -451,6 +451,13 @@
     border: 1px solid var(--border); border-radius: var(--radius); padding: 8px 12px;
     font-size: 11px; color: var(--text2); pointer-events: none; backdrop-filter: blur(4px);
   }
+  /* ★チュートリアルでは右下へ（右うえだと題名と本文の先頭に重なる。js/app/demo-kit.js の tutLayout） */
+  body.tut-layout #overlay-info { top: auto; bottom: 10px; max-width: 44%; }
+  /* ★長いヒント（リモコンは7行）は地面の上の題材まで届くので、3行で切る */
+  body.tut-layout #overlay-info .hint { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; overflow: hidden; }
+  /* ★回路素子の窓は1列だと 550px あり、本文の下に入らないので2列にする */
+  body.tut-layout #circuit-popup { width: 330px !important; }
+  body.tut-layout #circuit-pop-list { display: grid; grid-template-columns: 1fr 1fr; column-gap: 4px; }
   #overlay-info .hint { color: var(--text); margin-bottom: 2px; }
   /* 物体のグラフ：1ウィンドウ＝1物体。物体ごとに動的に作られるのでクラスで指定する
      （位置は開いた順に少しずつずらして velgraph.js が inline で入れる） */

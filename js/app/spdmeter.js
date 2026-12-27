@@ -155,7 +155,8 @@ function addSpdMeter(x0, y0, x1, y1, opts) {
     return null;
   }
   pushUndo();
-  const m = new SpdMeter(Object.assign({ x0, y0, x1, y1, fy: 0.25 + (spdMeters.length % 3) * 0.12 }, opts));
+  const m = new SpdMeter(Object.assign({ x0, y0, x1, y1, fy: 0.25 + (spdMeters.length % 3) * 0.12 },
+    tutLayout ? { fx: 0.23, fy: 0.5 } : null, opts));   // ★チュートリアルは本文の下（右だと測る箱を隠す。demo-kit.js の tutLayout）
   spdMeters.push(m);
   _spdMeterSample(m, true);
   buildSpdMeterPanel(m);
